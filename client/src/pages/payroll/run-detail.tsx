@@ -28,7 +28,7 @@ export default function RunDetailPage() {
   const [progress, setProgress] = useState<number | null>(null);
 
   const { data: run, isLoading: runLoading } = useQuery<any>({
-    queryKey: [`/api/payroll-runs/${id}`],
+    queryKey: [`/api/payroll/runs/${id}`],
   });
 
   const { data: payslips = [], isLoading: payslipsLoading } = useQuery<any[]>({
@@ -36,17 +36,17 @@ export default function RunDetailPage() {
   });
 
   const lockMutation = useMutation({
-    mutationFn: () => apiRequest("POST", `/api/payroll-runs/${id}/lock`),
+    mutationFn: () => apiRequest("POST", `/api/payroll/runs/${id}/lock`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/payroll-runs/${id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/payroll/runs/${id}`] });
       toast({ title: "Run locked and ready for processing" });
     },
   });
 
   const processMutation = useMutation({
-    mutationFn: () => apiRequest("POST", `/api/payroll-runs/${id}/process`),
+    mutationFn: () => apiRequest("POST", `/api/payroll/runs/${id}/process`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/payroll-runs/${id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/payroll/runs/${id}`] });
       toast({ title: "Payroll processing started" });
       setProgress(0);
       // Simulating progress for now
@@ -63,6 +63,7 @@ export default function RunDetailPage() {
   });
 
   if (runLoading) return <div className="p-6"><Skeleton className="h-10 w-48 mb-6" /><Skeleton className="h-64 w-full" /></div>;
+  if (!run) return <div className="p-6 text-center mt-20"><h2 className="text-2xl font-bold">Payroll Run Not Found</h2></div>;
 
   return (
     <div className="p-6">

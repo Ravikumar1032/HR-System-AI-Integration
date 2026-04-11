@@ -154,7 +154,7 @@ export function CommandPalette() {
                   onSelect={() => go(page.path)}
                   data-testid={`cmd-page-${page.path}`}
                 >
-                  <page.icon className="mr-2 w-4 h-4 text-muted-foreground" />
+                  <page.icon className="w-4 h-4 text-muted-foreground" />
                   {page.title}
                 </CommandItem>
               ))}

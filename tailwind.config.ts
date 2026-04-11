@@ -83,9 +83,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        sans: ["-apple-system", "'SF Pro Display'", "'Inter'", "'Helvetica Neue'", "sans-serif"],
+        serif: ["Georgia", "serif"],
+        mono: ["'SF Mono'", "'JetBrains Mono'", "'Menlo'", "monospace"],
       },
       keyframes: {
         "accordion-down": {

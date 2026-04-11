@@ -10,7 +10,8 @@ interface Job {
   id: number;
   title: string;
   description?: string;
-  department?: string;
+  department?: string | object;
+  departmentName?: string;
   location?: string;
   salaryRange?: string;
   status?: string;
@@ -27,7 +28,22 @@ export default function CareersPage() {
     queryKey: ["public:jobs"],
     queryFn: async () => {
       const data = await authFetch<any>("/api/jobs");
-      return Array.isArray(data) ? data : (data?.data || data?.jobs || []);
+      const rawList = Array.isArray(data) ? data : (data?.data || data?.jobs || []);
+      // API returns [{ job: { ... }, department: { ... } }]
+      return rawList.map((item: any) => {
+        if (item.job) {
+          return {
+            ...item.job,
+            departmentName: item.department?.name || "Unspecified",
+          };
+        }
+        return {
+          ...item,
+          departmentName: typeof item.department === "object" && item.department !== null
+            ? item.department.name
+            : (item.department || "Unspecified")
+        };
+      });
     },
     staleTime: 60000,
   });
@@ -78,7 +94,7 @@ export default function CareersPage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <CardTitle className="text-lg">{job.title}</CardTitle>
-                          <CardDescription>{job.department}</CardDescription>
+                          <CardDescription>{job.departmentName || "Unspecified"}</CardDescription>
                         </div>
                         {job.status === "open" && <Badge variant="default">Hiring</Badge>}
                       </div>
@@ -116,7 +132,7 @@ export default function CareersPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <CardTitle className="text-2xl">{selectedJob?.title}</CardTitle>
-                    <CardDescription className="text-base mt-1">{selectedJob?.department}</CardDescription>
+                    <CardDescription className="text-base mt-1">{selectedJob?.departmentName || "Unspecified"}</CardDescription>
                   </div>
                   {selectedJob?.status === "open" && <Badge variant="default" className="text-base">Hiring</Badge>}
                 </div>

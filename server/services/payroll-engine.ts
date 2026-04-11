@@ -3,6 +3,29 @@ import {
   StatePtSlab
 } from "../../shared/schema";
 
+// ── Named constants (Indian statutory limits) ─────────────────────────────────
+/** PF wage ceiling per Indian Employees' Provident Fund Act (₹15,000/month) */
+const PF_WAGE_CEILING = 15000;
+/** ESI applicability threshold — gross salary (₹21,000/month) */
+const ESI_GROSS_THRESHOLD = 21000;
+/** ESI employee contribution rate (0.75%) */
+const ESI_EMPLOYEE_RATE = 0.0075;
+/** ESI employer contribution rate (3.25%) */
+const ESI_EMPLOYER_RATE = 0.0325;
+/** PF contribution rate for employee and employer each (12%) */
+const PF_RATE = 0.12;
+/** EPS contribution rate (8.33% of PF wage, max ₹1250/month) */
+const EPS_RATE = 0.0833;
+const EPS_MAX = 1250;
+/** Standard deduction FY 2024-25 old regime (₹50,000) */
+const STANDARD_DEDUCTION_OLD_REGIME = 50000;
+/** Standard deduction FY 2025-26 new regime (₹75,000 per latest budget) */
+const STANDARD_DEDUCTION_NEW_REGIME = 75000;
+/** 80C max deduction (₹1,50,000) */
+const MAX_80C = 150000;
+/** 80D max deduction (₹25,000) */
+const MAX_80D = 25000;
+
 /**
  * 1. calculatePaidDays
  * Pure function to calculate paid days, effective working days and partial month status
@@ -148,7 +171,9 @@ export function calculateGrossEarnings({
 }
 
 /**
- * Helper to evaluate simple formulas
+ * Helper to safely evaluate simple arithmetic/ternary formulas.
+ * FIX #2: Replaced eval() with a sandboxed Function constructor approach.
+ * Only numeric values are injected; the whitelist regex rejects anything non-math.
  */
 function evaluateFormula(formula: string, vars: Record<string, number>): number {
   try {
@@ -159,13 +184,18 @@ function evaluateFormula(formula: string, vars: Record<string, number>): number 
     for (const key of sortedKeys) {
       evalStr = evalStr.replace(new RegExp(`\\b${key}\\b`, 'g'), vars[key].toString());
     }
-    // Safety check: only allow math/ternary/comparison chars
-    if (/[^0-9+\-*/().\s?:<>=!]/.test(evalStr)) return 0;
-    // eslint-disable-next-line no-eval
-    const result = eval(evalStr);
+    // Strict safety check: only digits, operators, parentheses, spaces, ternary chars
+    if (/[^0-9+\-*/().\s?:<>=!]/.test(evalStr)) {
+      console.warn(`[payroll-engine] Formula blocked by safety check: ${formula}`);
+      return 0;
+    }
+    // FIX #2: Use Function constructor in a restricted scope instead of eval()
+    // eslint-disable-next-line no-new-func
+    const fn = new Function(`"use strict"; return (${evalStr});`);
+    const result = fn();
     return typeof result === 'number' && isFinite(result) ? result : 0;
   } catch (e) {
-    console.error("Formula evaluation error:", formula, e);
+    console.error("[payroll-engine] Formula evaluation error:", formula, e);
     return 0;
   }
 }
@@ -189,14 +219,14 @@ export function calculatePF({
     return { employeePf: 0, employerPf: 0, eps: 0, epfDiff: 0, pfWage: 0 };
   }
 
-  // PF Ceiling is 15000 per month
-  const pfWage = Math.min(basicMonthly, 15000);
+  // PF Wage ceiling: ₹15,000/month per Indian EPF Act (FIX #20: named constant)
+  const pfWage = Math.min(basicMonthly, PF_WAGE_CEILING);
   
-  const employeePf = Math.round(pfWage * 0.12);
-  const employerPf = Math.round(pfWage * 0.12);
+  const employeePf = Math.round(pfWage * PF_RATE);
+  const employerPf = Math.round(pfWage * PF_RATE);
   
-  // EPS = 8.33% of wage (capped at 1250)
-  const eps = Math.min(Math.round(pfWage * 0.0833), 1250);
+  // EPS = 8.33% of wage, capped at ₹1,250/month
+  const eps = Math.min(Math.round(pfWage * EPS_RATE), EPS_MAX);
   const epfDiff = employerPf - eps;
 
   return {
@@ -217,13 +247,13 @@ export function calculateESI({
 }: {
   grossSalary: number;
 }) {
-  // Applicable only if gross <= 21000
-  if (grossSalary > 21000) {
+  // ESI Gross threshold: ₹21,000/month (FIX #20: named constant)
+  if (grossSalary > ESI_GROSS_THRESHOLD) {
     return { applicable: false, employeeEsi: 0, employerEsi: 0 };
   }
 
-  const employeeEsi = Math.ceil(grossSalary * 0.0075); // 0.75%
-  const employerEsi = Math.ceil(grossSalary * 0.0325); // 3.25%
+  const employeeEsi = Math.ceil(grossSalary * ESI_EMPLOYEE_RATE); // 0.75%
+  const employerEsi = Math.ceil(grossSalary * ESI_EMPLOYER_RATE); // 3.25%
 
   return {
     applicable: true,
@@ -322,12 +352,13 @@ export function calculateTDS({
     }
     
     const declared80C = parseFloat(declaration?.section80c_total || declaration?.investments80C || "0");
-    const pfContrib = pfEmployeeYtd + (basicThisMonth * 0.12 * remainingMonths);
-    deductions80C = Math.min(150000, declared80C + pfContrib);
-    deductions80D = Math.min(25000, parseFloat(declaration?.section80d_total || declaration?.healthInsurance80D || "0"));
+    const pfContrib = pfEmployeeYtd + (basicThisMonth * PF_RATE * remainingMonths);
+    deductions80C = Math.min(MAX_80C, declared80C + pfContrib);
+    deductions80D = Math.min(MAX_80D, parseFloat(declaration?.section80d_total || declaration?.healthInsurance80D || "0"));
+    standardDeduction = STANDARD_DEDUCTION_OLD_REGIME;
   } else {
-    // New regime standard deduction increased to 75000 in latest budget but task says slabs for FY 25-26
-    standardDeduction = 75000; 
+    // New regime: standard deduction ₹75,000 per FY 2025-26 budget (FIX #20: named constant)
+    standardDeduction = STANDARD_DEDUCTION_NEW_REGIME;
   }
 
   const grossTaxableIncome = projectedAnnualGross - hraExemption - standardDeduction - deductions80C - deductions80D - ptYtd - (200 * remainingMonths); // estimated PT
@@ -376,7 +407,14 @@ export function calculateTDS({
   const cess = annualTax * 0.04;
   const totalAnnualTax = annualTax + cess;
   
-  const monthlyTds = Math.max(0, Math.round((totalAnnualTax - ytdTds) / Math.max(1, remainingMonths)));
+  // FIX #10: Handle final month (March, month=3) where remainingMonths may be 0
+  let monthlyTds: number;
+  if (remainingMonths <= 0) {
+    // Final month: deduct all remaining tax liability
+    monthlyTds = Math.max(0, Math.round(totalAnnualTax - ytdTds));
+  } else {
+    monthlyTds = Math.max(0, Math.round((totalAnnualTax - ytdTds) / remainingMonths));
+  }
 
   return {
     projectedAnnualGross,

@@ -43,9 +43,9 @@ export function useAuth() {
   });
 
   return {
-    user: user ?? null,
+    user: hasToken ? (user ?? null) : null,
     isLoading: hasToken && isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated: hasToken && !!user,
     login: loginMutation.mutateAsync,
     logout: logoutMutation.mutateAsync,
     loginPending: loginMutation.isPending,

@@ -234,6 +234,14 @@ export const employees = pgTable("employees", {
   ctc: decimal("ctc", { precision: 12, scale: 2 }),
   city: text("city"),
   state: text("state"),
+  // Referral Fields
+  referralSource: text("referral_source"),
+  referredBy: integer("referred_by"),
+  referralBonusAmount: decimal("referral_bonus_amount", { precision: 12, scale: 2 }),
+  referralBonusPaid: boolean("referral_bonus_paid").default(false),
+  referralDate: date("referral_date"),
+  referralAgency: text("referral_agency"),
+  referralNotes: text("referral_notes"),
   createdAt: timestamp("created_at").notNull().default(sql`now()`),
   updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
   deletedAt: timestamp("deleted_at"),
@@ -1171,6 +1179,35 @@ export const insertExitRecordSchema = createInsertSchema(exitRecords).omit({ id:
 export type InsertExitRecord = z.infer<typeof insertExitRecordSchema>;
 export type ExitRecord = typeof exitRecords.$inferSelect;
 
+// ─── EMPLOYEE REFERRALS ──────────────────────────────────────────────────────
+
+export const employeeReferrals = pgTable("employee_referrals", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id"),
+  referredByEmployeeId: integer("referred_by_employee_id").notNull(),
+  candidateFirstName: text("candidate_first_name").notNull(),
+  candidateLastName: text("candidate_last_name").notNull(),
+  candidateEmail: text("candidate_email").notNull(),
+  candidatePhone: text("candidate_phone"),
+  jobId: integer("job_id"),
+  resumeUrl: text("resume_url"),
+  resumeText: text("resume_text"),
+  parsedResume: jsonb("parsed_resume").default({}),
+  aiMatchScore: decimal("ai_match_score", { precision: 5, scale: 2 }),
+  aiMatchBreakdown: jsonb("ai_match_breakdown").default({}),
+  aiSuggestedJobs: jsonb("ai_suggested_jobs").default([]),
+  matchBadge: text("match_badge"),
+  candidateId: integer("candidate_id"),
+  status: text("status").notNull().default("submitted"),
+  bonusAmount: decimal("bonus_amount", { precision: 12, scale: 2 }),
+  bonusPaid: boolean("bonus_paid").default(false),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  updatedAt: timestamp("updated_at").notNull().default(sql`now()`),
+});
+export const insertEmployeeReferralSchema = createInsertSchema(employeeReferrals).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertEmployeeReferral = z.infer<typeof insertEmployeeReferralSchema>;
+export type EmployeeReferral = typeof employeeReferrals.$inferSelect;
 
 // ─── AI INTEGRATIONS ─────────────────────────────────────────────────────────
 

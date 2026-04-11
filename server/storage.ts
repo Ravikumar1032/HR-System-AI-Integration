@@ -12,7 +12,7 @@ import {
   offers, careerPageSettings, importTemplates, importJobs, importRowErrors,
   emailTemplates, emailLogs, systemSettings, onboardingTasks, employeeOnboarding,
   exitRecords, salaryRevisionHistory, employeeTaxDeclarations, employeeLoans, salaryAdvances,
-  statePtSlabs, payrollComplianceReports, aiIntegrations
+  statePtSlabs, payrollComplianceReports, aiIntegrations, employeeReferrals
 } from "../shared/schema";
 import type {
   InsertUser, InsertEmployee, InsertDepartment, InsertDesignation,
@@ -23,7 +23,8 @@ import type {
   InsertPermission, InsertEmailTemplate, InsertEmailLog, InsertImportTemplate,
   InsertImportJob, InsertSalaryComponent, InsertReviewCycle, InsertPeerFeedback,
   InsertOffer, InsertExitRecord, SalaryRevision, TaxDeclaration,
-  EmployeeLoan, SalaryAdvance, StatePtSlab, ComplianceReport
+  EmployeeLoan, SalaryAdvance, StatePtSlab, ComplianceReport,
+  InsertEmployeeReferral
 } from "../shared/schema";
 
 export const storage = {
@@ -416,9 +417,11 @@ export const storage = {
   async checkOut(employeeId: number) {
     const today = new Date().toISOString().split("T")[0];
     const [rec] = await db.select().from(attendanceRecords).where(and(eq(attendanceRecords.employeeId, employeeId), eq(attendanceRecords.date, today))).limit(1);
+    // FIX #6: Explicit null guard before arithmetic — rec.checkIn type is optional
     if (!rec || !rec.checkIn) return null;
     const checkOut = new Date();
-    const hours = (checkOut.getTime() - rec.checkIn.getTime()) / 3600000;
+    const checkInDate = new Date(rec.checkIn); // FIX #6: coerce to Date to handle string/Date union
+    const hours = (checkOut.getTime() - checkInDate.getTime()) / 3600000;
     const [updated] = await db.update(attendanceRecords).set({ checkOut, workingHours: hours.toFixed(2) as any }).where(eq(attendanceRecords.id, rec.id)).returning();
     return updated;
   },
@@ -545,7 +548,13 @@ export const storage = {
 
   // ── PAYROLL ───────────────────────────────────────────────────────────────
 
-  async getPayrollRuns() {
+  // FIX #33: Filter payroll runs by companyId to prevent cross-company data leakage
+  async getPayrollRuns(companyId?: number) {
+    if (companyId) {
+      return db.select().from(payrollRuns)
+        .where(eq(payrollRuns.companyId, companyId))
+        .orderBy(desc(payrollRuns.year), desc(payrollRuns.month));
+    }
     return db.select().from(payrollRuns).orderBy(desc(payrollRuns.year), desc(payrollRuns.month));
   },
   async getPayrollRunById(id: number) {
@@ -683,9 +692,11 @@ export const storage = {
     }
 
     if (processedPayslips.length) {
-      // Delete existing payslips for this run, then insert new ones
-      await db.delete(payslips).where(eq(payslips.payrollRunId, runId));
-      await db.insert(payslips).values(processedPayslips as any);
+      // FIX #5: Wrap delete+insert in a DB transaction to prevent race condition / data loss
+      await db.transaction(async (tx) => {
+        await tx.delete(payslips).where(eq(payslips.payrollRunId, runId));
+        await tx.insert(payslips).values(processedPayslips as any);
+      });
     }
 
     return storage.updatePayrollRun(runId, {
@@ -733,7 +744,13 @@ export const storage = {
 
   // ── PERFORMANCE ───────────────────────────────────────────────────────────
 
-  async getReviewCycles() {
+  // FIX #33: Filter review cycles by companyId to prevent cross-company data leakage
+  async getReviewCycles(companyId?: number) {
+    if (companyId) {
+      return db.select().from(reviewCycles)
+        .where(eq(reviewCycles.companyId, companyId))
+        .orderBy(desc(reviewCycles.year));
+    }
     return db.select().from(reviewCycles).orderBy(desc(reviewCycles.year));
   },
   async createReviewCycle(data: InsertReviewCycle) {
@@ -1026,10 +1043,11 @@ export const storage = {
 
   // ── AUDIT LOGS ────────────────────────────────────────────────────────────
 
-  async getAuditLogs(filters?: { module?: string; userId?: number; limit?: number }) {
+  async getAuditLogs(filters?: { module?: string; userId?: number; recordId?: number; limit?: number }) {
     const conditions: any[] = [];
     if (filters?.module) conditions.push(eq(auditLogs.module, filters.module));
     if (filters?.userId) conditions.push(eq(auditLogs.userId, filters.userId));
+    if (filters?.recordId) conditions.push(eq(auditLogs.recordId, filters.recordId));
     return db.select({ log: auditLogs, user: users })
       .from(auditLogs).leftJoin(users, eq(auditLogs.userId, users.id))
       .where(conditions.length ? and(...conditions) : sql`1=1`)
@@ -1271,5 +1289,42 @@ export const storage = {
     }
     const [p] = await db.insert(payslips).values(data).returning();
     return p;
+  },
+
+  // ── EMPLOYEE REFERRALS ────────────────────────────────────────────────────
+  async getEmployeeReferrals(employeeId: number) {
+    return db.select().from(employeeReferrals).where(eq(employeeReferrals.referredByEmployeeId, employeeId)).orderBy(desc(employeeReferrals.createdAt));
+  },
+  async getEmployeeReferralById(id: number) {
+    const [referral] = await db.select().from(employeeReferrals).where(eq(employeeReferrals.id, id)).limit(1);
+    return referral;
+  },
+  async createEmployeeReferral(data: InsertEmployeeReferral) {
+    const [referral] = await db.insert(employeeReferrals).values(data as any).returning();
+    return referral;
+  },
+  async updateEmployeeReferral(id: number, data: Partial<InsertEmployeeReferral>) {
+    const [referral] = await db.update(employeeReferrals).set({ ...data, updatedAt: new Date() } as any).where(eq(employeeReferrals.id, id)).returning();
+    return referral;
+  },
+
+  // ── ONBOARDING TEMPLATES ──────────────────────────────────────────────────
+  // FIX #23: Implement missing onboarding template methods
+
+  async getOnboardingTemplates() {
+    // onboardingTasks table serves as template repository
+    return db.select().from(onboardingTasks).orderBy(onboardingTasks.createdAt);
+  },
+  async initiateOnboarding(employeeId: number, templateId: number, initiatedBy: number) {
+    // Create employee onboarding record linking to default tasks
+    const tasks = await db.select().from(onboardingTasks).where(eq(onboardingTasks.id, templateId)).limit(1);
+    if (!tasks.length) return null;
+    const [record] = await db.insert(employeeOnboarding).values({
+      employeeId,
+      taskId: templateId,
+      status: "pending",
+      assignedTo: initiatedBy,
+    } as any).returning();
+    return record;
   },
 };

@@ -16,6 +16,7 @@ import EmployeeList from "@/pages/employees/employee-list";
 import EmployeeNew from "@/pages/employees/employee-new";
 import EmployeeView from "@/pages/employees/employee-view";
 import EmployeeEdit from "@/pages/employees/employee-edit";
+import OrgChartPage from "@/pages/employees/org-chart";
 import DepartmentsPage from "@/pages/departments";
 import DesignationsPage from "@/pages/designations";
 import AttendancePage from "@/pages/attendance";
@@ -75,12 +76,12 @@ function CommandButton() {
       variant="outline"
       size="sm"
       onClick={handleClick}
-      className="hidden sm:flex items-center gap-2 text-muted-foreground h-8 px-3 text-xs"
+      className="hidden sm:flex items-center gap-2 h-8 px-3 text-xs border-[rgba(0,0,0,0.08)] bg-[rgba(10,110,250,0.03)] text-[#8A96A8] hover:text-[#0D1117] hover:bg-[rgba(10,110,250,0.06)] hover:border-[rgba(10,110,250,0.15)] transition-all duration-200 rounded-lg"
       data-testid="button-command-palette"
     >
       <Search className="w-3.5 h-3.5" />
-      <span>Search...</span>
-      <kbd className="ml-2 pointer-events-none inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100">
+      <span className="font-medium">Search…</span>
+      <kbd className="ml-2 pointer-events-none inline-flex h-5 items-center gap-1 rounded-md border border-[rgba(0,0,0,0.06)] bg-white/80 px-1.5 font-mono text-[10px] font-medium text-[#8A96A8]">
         <span>⌘</span>K
       </kbd>
     </Button>
@@ -112,15 +113,23 @@ function ProtectedLayout() {
     <SidebarProvider
       style={
         {
-          "--sidebar-width": "14.5rem",
+          "--sidebar-width": "16rem",
           "--sidebar-width-icon": "3.25rem",
         } as React.CSSProperties
       }
     >
-      <div className="flex h-screen w-full overflow-hidden">
+      <div className="flex h-screen w-full overflow-hidden" style={{ background: '#F0F4FA' }}>
         <AppSidebar />
         <div className="flex flex-col flex-1 min-w-0">
-          <header className="flex items-center justify-between px-3 py-2 border-b bg-card/80 backdrop-blur-sm shrink-0 gap-2">
+          <header
+            className="flex items-center justify-between px-4 py-2.5 shrink-0 gap-2"
+            style={{
+              background: 'rgba(240,244,255,0.88)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              borderBottom: '1px solid rgba(10,80,180,0.06)',
+            }}
+          >
             <div className="flex items-center gap-2">
               <SidebarTrigger data-testid="button-sidebar-toggle" />
               <CommandButton />
@@ -130,7 +139,7 @@ function ProtectedLayout() {
               <ThemeToggle />
             </div>
           </header>
-          <main className="flex-1 overflow-y-auto scrollbar-thin bg-background">
+          <main className="flex-1 overflow-y-auto scrollbar-thin" style={{ background: '#F0F4FA' }}>
             <Switch>
               <Route path="/">
                 <Redirect to="/dashboard" />
@@ -138,6 +147,7 @@ function ProtectedLayout() {
               <Route path="/dashboard" component={Dashboard} />
               <Route path="/employees" component={EmployeeList} />
               <Route path="/employees/new" component={EmployeeNew} />
+              <Route path="/employees/org-chart" component={OrgChartPage} />
               <Route path="/employees/:id/edit" component={EmployeeEdit} />
               <Route path="/employees/:id" component={EmployeeView} />
               <Route path="/departments" component={DepartmentsPage} />
@@ -216,12 +226,11 @@ function Router() {
       <Route path="/careers/:id(\d+)$" component={CareersPage} />
       {hasToken && <Route path="/careers/settings" component={CareersSettingsPage} />}
       {hasToken && <Route path="/careers/preview" component={CareersPreviewPage} />}
-      {!hasToken && (
-        <Route path="*">
-          <Redirect to="/login" />
-        </Route>
-      )}
-      <Route component={ProtectedLayout} />
+      
+      {/* Fallback route handles everything not matched above */}
+      <Route>
+        {hasToken ? <ProtectedLayout /> : <Redirect to="/login" />}
+      </Route>
     </Switch>
   );
 }

@@ -2,78 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANTIGRAVITY HR — REIMAGINED LIGHT EDITION
+   Apple-grade enterprise HR. SF Pro Display. Single blue accent.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── SF Pro Display via system font + Inter fallback ─────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+/* ── LIGHT MODE ────────────────────────────────────────────────────────────── */
 :root {
-  --button-outline: rgba(0,0,0, .10);
+  --button-outline: rgba(0,0,0, .08);
   --badge-outline: rgba(0,0,0, .05);
+  --opaque-button-border-intensity: -6;
 
-  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0,0,0, .025);
+  --elevate-2: rgba(0,0,0, .05);
 
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  /* Base: warm off-white with blue undertone */
+  --background: 222 25% 97%;
+  --foreground: 215 28% 7%;
 
-  --background: 220 20% 97%;
-  --foreground: 222 47% 11%;
+  --border: 220 25% 90%;
 
-  --border: 220 15% 88%;
-
+  /* Cards float with gradient — CSS handles via card component */
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --card-border: 220 15% 90%;
+  --card-foreground: 215 28% 7%;
+  --card-border: 220 18% 92%;
 
-  --sidebar: 222 47% 11%;
-  --sidebar-foreground: 210 40% 90%;
-  --sidebar-border: 222 40% 18%;
+  /* Sidebar — light blue gradient feel */
+  --sidebar: 222 40% 96%;
+  --sidebar-foreground: 215 28% 17%;
+  --sidebar-border: 220 30% 90%;
 
-  --sidebar-primary: 213 94% 60%;
+  --sidebar-primary: 213 94% 51%;
   --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 222 40% 18%;
-  --sidebar-accent-foreground: 210 40% 95%;
+  --sidebar-accent: 213 80% 95%;
+  --sidebar-accent-foreground: 213 80% 35%;
 
-  --sidebar-ring: 213 94% 60%;
+  --sidebar-ring: 213 94% 51%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 220 15% 88%;
+  --popover-foreground: 215 28% 7%;
+  --popover-border: 220 18% 92%;
 
-  --primary: 213 94% 55%;
+  /* Primary: signature blue #0A6EFA */
+  --primary: 213 95% 51%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 220 14% 94%;
-  --secondary-foreground: 222 47% 15%;
+  --secondary: 220 16% 95%;
+  --secondary-foreground: 215 28% 15%;
 
-  --muted: 220 14% 94%;
-  --muted-foreground: 220 9% 46%;
+  --muted: 220 16% 95%;
+  --muted-foreground: 215 10% 52%;
 
-  --accent: 213 94% 95%;
+  --accent: 213 94% 96%;
   --accent-foreground: 213 80% 35%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 354 70% 55%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 220 15% 82%;
-  --ring: 213 94% 55%;
+  --input: 220 15% 88%;
+  --ring: 213 95% 51%;
 
-  --chart-1: 213 94% 55%;
-  --chart-2: 142 71% 45%;
-  --chart-3: 38 92% 50%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 0 84% 60%;
+  /* Chart — blue + green family */
+  --chart-1: 213 95% 51%;
+  --chart-2: 160 60% 45%;
+  --chart-3: 213 70% 65%;
+  --chart-4: 155 50% 55%;
+  --chart-5: 213 40% 78%;
 
-  --font-sans: 'Inter', sans-serif;
+  /* Typography — SF Pro → Inter → system */
+  --font-sans: -apple-system, 'SF Pro Display', 'Inter', 'Helvetica Neue', sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
-  --radius: .5rem;
-  --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.04);
-  --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.06);
-  --shadow-sm: 0px 2px 4px 0px rgba(0,0,0,0.06), 0px 1px 2px -1px rgba(0,0,0,0.04);
-  --shadow: 0px 4px 8px 0px rgba(0,0,0,0.08), 0px 1px 2px -1px rgba(0,0,0,0.04);
-  --shadow-md: 0px 6px 12px 0px rgba(0,0,0,0.08), 0px 2px 4px -1px rgba(0,0,0,0.04);
-  --shadow-lg: 0px 12px 24px 0px rgba(0,0,0,0.10), 0px 4px 6px -1px rgba(0,0,0,0.04);
-  --shadow-xl: 0px 20px 40px 0px rgba(0,0,0,0.12), 0px 8px 10px -1px rgba(0,0,0,0.04);
-  --shadow-2xl: 0px 32px 64px 0px rgba(0,0,0,0.14);
-  --tracking-normal: 0em;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', monospace;
+
+  --radius: 0.625rem;
+
+  /* Shadows — barely-there, lifted feel */
+  --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.03);
+  --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.04), 0 1px 2px -1px rgba(0,0,0,0.02);
+  --shadow-sm: 0px 2px 6px 0px rgba(0,0,0,0.04), 0px 1px 2px -1px rgba(0,0,0,0.02);
+  --shadow: 0px 4px 12px 0px rgba(0,0,0,0.05), 0px 1px 3px -1px rgba(0,0,0,0.03);
+  --shadow-md: 0px 8px 20px 0px rgba(0,0,0,0.06), 0px 2px 4px -1px rgba(0,0,0,0.03);
+  --shadow-lg: 0px 16px 36px 0px rgba(0,0,0,0.08), 0px 4px 8px -1px rgba(0,0,0,0.03);
+  --shadow-xl: 0px 24px 48px 0px rgba(0,0,0,0.10), 0px 8px 12px -1px rgba(0,0,0,0.04);
+  --shadow-2xl: 0px 32px 64px 0px rgba(0,0,0,0.12);
+
+  --tracking-normal: -0.011em;
   --spacing: 0.25rem;
 
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -98,6 +115,7 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
+/* ── Dark mode (preserved for future) ──────────────────────────────────────── */
 .dark {
   --button-outline: rgba(255,255,255, .10);
   --badge-outline: rgba(255,255,255, .05);
@@ -164,19 +182,26 @@
   --shadow-2xl: 0px 32px 64px 0px rgba(0,0,0,0.50);
 }
 
+/* ── Base Layer ────────────────────────────────────────────────────────────── */
 @layer base {
   * {
     @apply border-border;
   }
 
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    letter-spacing: -0.011em;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
   }
 }
 
-/**
- * Using the elevate system.
- */
+/* ── Utilities ─────────────────────────────────────────────────────────────── */
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
@@ -252,8 +277,8 @@
   }
 
   .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
   }
 
   .scrollbar-thin::-webkit-scrollbar-track {
@@ -263,5 +288,9 @@
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
     border-radius: 3px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.3);
   }
 }

@@ -61,7 +61,10 @@ export default function GoalsPage() {
   const [progressGoal, setProgressGoal] = useState<Goal | null>(null);
   const [progress, setProgress] = useState(0);
 
-  const { data: goals = [], isLoading } = useQuery<GoalWithEmployee[]>({ queryKey: ["/api/goals"] });
+  const { data: goals = [], isLoading } = useQuery<GoalWithEmployee[]>({ 
+    queryKey: ["/api/goals"],
+    select: (data: any[]) => data.map(item => item.goal ? { ...item.goal, employeeName: `${item.employee?.firstName || ''} ${item.employee?.lastName || ''}`.trim() } : item)
+  });
   const { data: employees = [] } = useQuery<{ id: number; firstName: string; lastName: string }[]>({ queryKey: ["/api/employees"] });
 
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: { type: "okr", priority: "medium", period: "quarterly" } });
@@ -145,7 +148,8 @@ export default function GoalsPage() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent aria-describedby="goal-dialog-description">
+          <p id="goal-dialog-description" className="sr-only">Form to create or edit an employee goal</p>
           <DialogHeader><DialogTitle>{editing ? "Edit Goal" : "Create Goal"}</DialogTitle></DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit((d) => saveMutation.mutate(d))} className="space-y-4">
@@ -222,7 +226,8 @@ export default function GoalsPage() {
 
       {/* Progress Dialog */}
       <Dialog open={progressGoal !== null} onOpenChange={() => setProgressGoal(null)}>
-        <DialogContent>
+        <DialogContent aria-describedby="progress-dialog-description">
+          <p id="progress-dialog-description" className="sr-only">Update the progress of your goal</p>
           <DialogHeader><DialogTitle>Update Progress: {progressGoal?.title}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div>

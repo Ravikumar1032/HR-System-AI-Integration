@@ -117,12 +117,12 @@ export default function EmployeeSalaryPage() {
                     <Button variant="ghost" size="sm" onClick={() => {
                       setEditingAssignment(a);
                       form.reset({
-                        employeeId: a.employeeId.toString(),
-                        structureId: a.structureId.toString(),
-                        ctcAnnual: a.ctcAnnual.toString(),
+                        employeeId: a.employeeId?.toString() || "",
+                        structureId: a.structureId?.toString() || "",
+                        ctcAnnual: a.ctcAnnual?.toString() || "",
                         effectiveFrom: a.effectiveFrom,
                       });
-                      setPreviewCtc(a.ctcAnnual.toString());
+                      setPreviewCtc(a.ctcAnnual?.toString() || "");
                       setOpen(true);
                     }}>
                       <Edit className="w-3 h-3" />
@@ -139,7 +139,8 @@ export default function EmployeeSalaryPage() {
          setOpen(val);
          if(!val) setEditingAssignment(null);
       }}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-4xl" aria-describedby="dialog-description">
+          <p id="dialog-description" className="sr-only">Form to assign structure and CTC to employee</p>
           <DialogHeader><DialogTitle>{editingAssignment ? 'Edit Salary' : 'Assign Salary'}</DialogTitle></DialogHeader>
           <div className="grid grid-cols-12 gap-8">
             <div className="col-span-12 lg:col-span-5 space-y-4 border-r pr-8">

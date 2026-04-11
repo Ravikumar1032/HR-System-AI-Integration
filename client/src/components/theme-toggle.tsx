@@ -1,8 +1,20 @@
-import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+// import { Moon, Sun } from "lucide-react";
+// import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 
+// ── Theme toggle COMMENTED OUT — light mode only for now ──────────────────
+// Uncomment and restore the original toggle logic when dark mode is needed.
 export function ThemeToggle() {
+  // Force light mode on mount
+  useEffect(() => {
+    document.documentElement.classList.remove("dark");
+    localStorage.setItem("theme", "light");
+  }, []);
+
+  // Toggle button hidden — render nothing
+  return null;
+
+  /* ── Original toggle (uncomment to restore) ──────────────────────────────
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
@@ -31,4 +43,5 @@ export function ThemeToggle() {
       {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </Button>
   );
+  ──────────────────────────────────────────────────────────────────────── */
 }

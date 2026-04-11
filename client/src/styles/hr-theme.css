@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANTIGRAVITY HR — Legacy Theme Tokens (Light Edition Bridge)
+   Maps old token names to the new Reimagined Light design system.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg-space:       #F5F7FA;
+  --bg-surface:     #FFFFFF;
+  --bg-elevated:    #F0F4F8;
+  --accent-mint:    #0A6EFA;
+  --accent-blue:    #0A6EFA;
+  --text-primary:   #0D1117;
+  --text-muted:     #8A96A8;
+  --danger:         #F0384A;
+  --border-subtle:  rgba(0,0,0,0.06);
+  --shadow-float:   0 4px 12px rgba(0,0,0,0.05),
+                    0 1px 3px rgba(0,0,0,0.03);
+  --shadow-lift:    0 8px 24px rgba(0,0,0,0.06),
+                    0 2px 6px rgba(0,0,0,0.03);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(10,110,250,0.15); }
+  50%       { box-shadow: 0 0 14px rgba(10,110,250,0.30); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawerIn {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+.employee-module-wrapper {
+  background: var(--bg-space);
+  position: relative;
+  min-height: 100vh;
+  color: var(--text-primary);
+  font-family: -apple-system, 'SF Pro Text', 'Inter', sans-serif;
+}
+
+.employee-module-glow {
+  display: none; /* No glow effect in light mode */
+}
